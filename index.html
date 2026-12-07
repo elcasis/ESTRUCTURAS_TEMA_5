@@ -1,0 +1,2905 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-font="1">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b101b" />
+  <title>Árboles · Tema 5 — Juego Interactivo de Estructuras de Datos</title>
+  <style>
+    /* =========================================================================
+       1. VARIABLES GLOBALES, TEMAS Y ESCALA DINÁMICA DE FUENTE
+       ========================================================================= */
+    :root {
+      /* Escala base controlada por el selector persistente A-, A, A+, A++ */
+      --font-base: 16px;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --tap-min: 48px;
+      --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+      /* Paleta Modo Oscuro por defecto (ideal para jugar de noche sin deslumbrar) */
+      --bg-app: #0b101b;
+      --bg-surface: #141c2c;
+      --bg-surface-2: #1c273d;
+      --bg-canvas: #0f1624;
+      --bg-header: rgba(11, 16, 27, 0.95);
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #b6c3d6;
+      --text-muted: #8898b0;
+
+      --border-subtle: #28354f;
+      --border-strong: #3e5175;
+
+      /* Colores semánticos diferenciados */
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.16);
+      --accent-text: #7dd3fc;
+
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.18);
+      --success-text: #86efac;
+
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.18);
+      --warning-text: #fcd34d;
+
+      --danger: #f43f5e;
+      --danger-bg: rgba(244, 63, 94, 0.18);
+      --danger-text: #fda4af;
+
+      --purple: #a78bfa;
+      --purple-bg: rgba(167, 139, 250, 0.18);
+      --purple-text: #ddd6fe;
+
+      /* Colores SVG de nodos y aristas (rellenos opacos para que las aristas no atraviesen el texto) */
+      --svg-edge: #4e668f;
+      --svg-edge-dashed: #64748b;
+      --svg-node-fill: #1e293b;
+      --svg-node-stroke: #60a5fa;
+      --svg-node-text: #f8fafc;
+
+      --svg-visited-fill: #14532d;
+      --svg-visited-stroke: #4ade80;
+      --svg-visited-text: #f0fdf4;
+
+      --svg-target-fill: #78350f;
+      --svg-target-stroke: #fbbf24;
+      --svg-target-text: #fef3c7;
+
+      --svg-error-fill: #881337;
+      --svg-error-stroke: #fb7185;
+      --svg-error-text: #fff1f2;
+
+      --svg-slot-fill: #11263c;
+      --svg-slot-stroke: #38bdf8;
+      --svg-slot-text: #7dd3fc;
+
+      --svg-badge-bg: #22c55e;
+      --svg-badge-text: #052e16;
+
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Niveles dinámicos de tamaño de letra (escalan todo mediante rem) */
+    html[data-font="0"] { --font-base: 14px; }
+    html[data-font="1"] { --font-base: 16px; }
+    html[data-font="2"] { --font-base: 19px; }
+    html[data-font="3"] { --font-base: 22px; }
+
+    /* Paleta Modo Claro de Alto Contraste */
+    html[data-theme="light"] {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #e2e8f0;
+      --bg-canvas: #ffffff;
+      --bg-header: rgba(255, 255, 255, 0.96);
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+
+      --border-subtle: #cbd5e1;
+      --border-strong: #64748b;
+
+      --accent: #0284c7;
+      --accent-bg: rgba(2, 132, 199, 0.12);
+      --accent-text: #0369a1;
+
+      --success: #15803d;
+      --success-bg: rgba(21, 128, 61, 0.12);
+      --success-text: #166534;
+
+      --warning: #b45309;
+      --warning-bg: rgba(180, 83, 9, 0.14);
+      --warning-text: #92400e;
+
+      --danger: #be123c;
+      --danger-bg: rgba(190, 18, 60, 0.12);
+      --danger-text: #9f1239;
+
+      --purple: #6d28d9;
+      --purple-bg: rgba(109, 40, 217, 0.12);
+      --purple-text: #5b21b6;
+
+      --svg-edge: #475569;
+      --svg-edge-dashed: #64748b;
+      --svg-node-fill: #f8fafc;
+      --svg-node-stroke: #0369a1;
+      --svg-node-text: #0f172a;
+
+      --svg-visited-fill: #dcfce7;
+      --svg-visited-stroke: #15803d;
+      --svg-visited-text: #052e16;
+
+      --svg-target-fill: #fef3c7;
+      --svg-target-stroke: #d97706;
+      --svg-target-text: #451a03;
+
+      --svg-error-fill: #ffe4e6;
+      --svg-error-stroke: #e11d48;
+      --svg-error-text: #4c0519;
+
+      --svg-slot-fill: #e0f2fe;
+      --svg-slot-stroke: #0284c7;
+      --svg-slot-text: #0369a1;
+
+      --svg-badge-bg: #15803d;
+      --svg-badge-text: #ffffff;
+
+      --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    /* =========================================================================
+       2. RESET Y BASE MOBILE-FIRST (iPhone 11: 375px - 414px, sin scroll X)
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: var(--font-base);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.4;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      touch-action: manipulation;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* =========================================================================
+       3. BARRA SUPERIOR FIJA + CONTROL PERSISTENTE DE TAMAÑO DE FUENTE
+       ========================================================================= */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: calc(0.45rem + env(safe-area-inset-top, 0px)) 0.7rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .top-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      min-width: var(--tap-min);
+      min-height: var(--tap-min);
+      padding: 0 0.65rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      font-weight: 700;
+      font-size: 0.96rem;
+      transition: transform var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    /* Selector persistente de tamaño de letra (A-, A, A+, A++) con área >= 48px */
+    .font-control {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.2rem 0.25rem 0.2rem 0.55rem;
+    }
+
+    .font-control-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .font-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.25rem;
+    }
+
+    .font-btn {
+      min-height: var(--tap-min);
+      min-width: var(--tap-min);
+      border: 1.5px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+
+    .font-btn[data-level="0"] { font-size: 0.82rem; }
+    .font-btn[data-level="1"] { font-size: 0.95rem; }
+    .font-btn[data-level="2"] { font-size: 1.08rem; }
+    .font-btn[data-level="3"] { font-size: 1.22rem; }
+
+    .font-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #04131f;
+      border-color: var(--accent);
+    }
+
+    html[data-theme="light"] .font-btn[aria-pressed="true"] {
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       4. CONTENEDOR PRINCIPAL Y VISTAS
+       ========================================================================= */
+    main {
+      flex: 1;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       5. PANTALLA DE INICIO / SELECTOR DE MODOS
+       ========================================================================= */
+    .hero-card {
+      background: linear-gradient(145deg, var(--bg-surface), var(--bg-surface-2));
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.05rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-text);
+      background: var(--accent-bg);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.45rem;
+    }
+
+    .hero-card h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.35rem;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-top: 0.85rem;
+    }
+
+    .stat-pill {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      min-width: 0;
+    }
+
+    .stat-pill-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .stat-pill-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--warning-text);
+    }
+
+    .section-heading {
+      margin: 0.9rem 0 0.45rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .mode-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .mode-card {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 0.95rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      min-height: 76px;
+      box-shadow: var(--shadow-card);
+      transition: transform var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .mode-card:active {
+      transform: scale(0.98);
+      border-color: var(--accent);
+    }
+
+    .mode-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      flex-shrink: 0;
+    }
+
+    .mode-icon.c-blue { background: var(--accent-bg); }
+    .mode-icon.c-green { background: var(--success-bg); }
+    .mode-icon.c-amber { background: var(--warning-bg); }
+    .mode-icon.c-purple { background: var(--purple-bg); }
+
+    .mode-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mode-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      margin-bottom: 0.2rem;
+      flex-wrap: wrap;
+    }
+
+    .mode-title {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .mode-best {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--warning-text);
+      white-space: nowrap;
+    }
+
+    .mode-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    /* Acordeón de chuleta teórica del Tema 5 */
+    .cheat-details {
+      margin-top: 0.9rem;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .cheat-details summary {
+      list-style: none;
+      padding: 0.85rem 1rem;
+      min-height: var(--tap-min);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 0.96rem;
+      cursor: pointer;
+    }
+
+    .cheat-details summary::-webkit-details-marker { display: none; }
+
+    .cheat-content {
+      padding: 0 1rem 1rem;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .cheat-block {
+      padding-top: 0.65rem;
+    }
+
+    .cheat-block strong {
+      color: var(--text-primary);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .cheat-list {
+      margin: 0;
+      padding-left: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    /* =========================================================================
+       6. INTERFAZ DE JUEGO (HUD, MISIÓN, LIENZO SVG, CONTROLES)
+       ========================================================================= */
+    .hud-bar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.55rem 0.75rem;
+    }
+
+    .lives-box {
+      display: flex;
+      align-items: center;
+      gap: 0.18rem;
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .heart {
+      display: inline-block;
+      transition: transform 250ms ease, opacity 250ms ease;
+    }
+
+    .heart.lost {
+      opacity: 0.24;
+      filter: grayscale(1);
+      transform: scale(0.82);
+    }
+
+    .score-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.15;
+      min-width: 0;
+    }
+
+    .score-val {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-sub {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .streak-badge {
+      padding: 0.3rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .streak-badge.hot {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      transform: scale(1.04);
+    }
+
+    /* Filtros de submodo (>= 48px altura táctil) */
+    .subfilter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .subfilter-btn {
+      min-height: var(--tap-min);
+      min-width: var(--tap-min);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: all var(--transition-fast);
+    }
+
+    .subfilter-btn[aria-pressed="true"] {
+      background: var(--accent-bg);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Tarjeta principal de juego (vibra suavemente al fallar) */
+    .game-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      box-shadow: var(--shadow-card);
+      position: relative;
+    }
+
+    .game-card.shake {
+      animation: containerShake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      border-color: var(--danger);
+    }
+
+    @keyframes containerShake {
+      10%, 90% { transform: translateX(-3px); }
+      20%, 80% { transform: translateX(5px); }
+      30%, 50%, 70% { transform: translateX(-7px); }
+      40%, 60% { transform: translateX(7px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .game-card.shake { animation: none; }
+    }
+
+    /* Cabecera de misión */
+    .mission-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .mission-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .pill-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .pill-tag.blue { background: var(--accent-bg); color: var(--accent-text); }
+    .pill-tag.green { background: var(--success-bg); color: var(--success-text); }
+    .pill-tag.amber { background: var(--warning-bg); color: var(--warning-text); }
+    .pill-tag.purple { background: var(--purple-bg); color: var(--purple-text); }
+
+    .hint-toggle {
+      min-height: var(--tap-min);
+      min-width: var(--tap-min);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-surface-2);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .mission-prompt {
+      font-size: 1.04rem;
+      font-weight: 800;
+      line-height: 1.32;
+      color: var(--text-primary);
+    }
+
+    .mission-prompt .highlight-val {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2rem;
+      padding: 0.04rem 0.5rem;
+      margin: 0 0.12rem;
+      border-radius: 8px;
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1.5px solid var(--warning);
+      font-weight: 900;
+    }
+
+    .hint-box {
+      background: var(--bg-surface-2);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    /* Tira de secuencia (recorrido actual o cola de inserción) */
+    .sequence-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.3rem;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.6rem;
+      min-height: 46px;
+    }
+
+    .seq-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-right: 0.2rem;
+    }
+
+    .seq-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.9rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seq-chip.done {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success);
+    }
+
+    .seq-chip.current {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border: 2px solid var(--warning);
+      transform: scale(1.06);
+    }
+
+    .seq-chip.pending {
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .seq-arrow {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    /* Toast flotante de puntuación */
+    .points-toast {
+      position: absolute;
+      top: 0.7rem;
+      right: 0.8rem;
+      z-index: 20;
+      pointer-events: none;
+      background: var(--success);
+      color: #052e16;
+      font-weight: 900;
+      font-size: 0.86rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+
+    html[data-theme="light"] .points-toast {
+      color: #ffffff;
+    }
+
+    .points-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================================================
+       7. LIENZO SVG RESPONSIVO DEL ÁRBOL
+       ========================================================================= */
+    .svg-stage {
+      width: 100%;
+      background: var(--bg-canvas);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 220px;
+    }
+
+    .tree-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 54vh;
+      max-height: 54dvh;
+      overflow: visible;
+    }
+
+    .svg-edge {
+      stroke: var(--svg-edge);
+      stroke-linecap: round;
+    }
+
+    .svg-edge.dashed {
+      stroke: var(--svg-edge-dashed);
+      stroke-dasharray: 6 5;
+      opacity: 0.9;
+    }
+
+    .svg-node-group {
+      cursor: pointer;
+      outline: none;
+    }
+
+    .svg-node-group:active .node-circle {
+      filter: brightness(1.16);
+    }
+
+    .node-circle {
+      fill: var(--svg-node-fill);
+      stroke: var(--svg-node-stroke);
+      transition: fill var(--transition-fast), stroke var(--transition-fast);
+    }
+
+    .node-label {
+      fill: var(--svg-node-text);
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Estados de nodos SVG */
+    .svg-node-group.is-visited .node-circle,
+    .svg-node-group.is-new .node-circle {
+      fill: var(--svg-visited-fill);
+      stroke: var(--svg-visited-stroke);
+    }
+
+    .svg-node-group.is-visited .node-label,
+    .svg-node-group.is-new .node-label {
+      fill: var(--svg-visited-text);
+    }
+
+    .svg-node-group.is-target .node-circle {
+      fill: var(--svg-target-fill);
+      stroke: var(--svg-target-stroke);
+    }
+
+    .svg-node-group.is-target .node-label {
+      fill: var(--svg-target-text);
+    }
+
+    .svg-node-group.is-error .node-circle {
+      fill: var(--svg-error-fill);
+      stroke: var(--svg-error-stroke);
+    }
+
+    .svg-node-group.is-error .node-label {
+      fill: var(--svg-error-text);
+    }
+
+    .svg-node-group.is-slot .node-circle {
+      fill: var(--svg-slot-fill);
+      stroke: var(--svg-slot-stroke);
+      stroke-dasharray: 5 4;
+    }
+
+    .svg-node-group.is-slot .node-label {
+      fill: var(--svg-slot-text);
+    }
+
+    .target-halo {
+      fill: none;
+      stroke: var(--svg-target-stroke);
+      stroke-dasharray: 5 4;
+      opacity: 0.95;
+      pointer-events: none;
+    }
+
+    .order-badge-circle {
+      fill: var(--svg-badge-bg);
+      pointer-events: none;
+    }
+
+    .order-badge-text {
+      fill: var(--svg-badge-text);
+      text-anchor: middle;
+      dominant-baseline: central;
+      font-weight: 900;
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       8. BOTONES DE DECISIÓN (BORRADO ABB) Y RETROALIMENTACIÓN PEDAGÓGICA
+       ========================================================================= */
+    .case-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .choice-btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 0.65rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.12rem;
+      transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+    }
+
+    .choice-btn:active {
+      transform: scale(0.98);
+      border-color: var(--accent);
+    }
+
+    .choice-btn strong {
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+
+    .choice-btn span {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .choice-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .feedback-panel {
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.85rem;
+      font-size: 0.9rem;
+      line-height: 1.42;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .feedback-panel.error {
+      background: var(--danger-bg);
+      border: 1.5px solid var(--danger);
+      color: var(--text-primary);
+    }
+
+    .feedback-panel.success {
+      background: var(--success-bg);
+      border: 1.5px solid var(--success);
+      color: var(--text-primary);
+    }
+
+    .feedback-panel.info {
+      background: var(--accent-bg);
+      border: 1.5px solid var(--accent);
+      color: var(--text-primary);
+    }
+
+    .feedback-title {
+      font-weight: 900;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .feedback-panel.error .feedback-title { color: var(--danger-text); }
+    .feedback-panel.success .feedback-title { color: var(--success-text); }
+    .feedback-panel.info .feedback-title { color: var(--accent-text); }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 0.75rem 1.1rem;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--accent);
+      color: #04131f;
+      font-size: 1.05rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: transform var(--transition-fast), filter var(--transition-fast);
+    }
+
+    html[data-theme="light"] .primary-btn {
+      color: #ffffff;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+      filter: brightness(0.94);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      font-size: 0.96rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* =========================================================================
+       9. PANTALLA DE GAME OVER
+       ========================================================================= */
+    .gameover-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--danger);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 1.05rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.9rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .gameover-icon {
+      font-size: 3rem;
+      line-height: 1;
+    }
+
+    .gameover-card h2 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 900;
+    }
+
+    .record-banner {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1.5px solid var(--warning);
+      border-radius: 999px;
+      padding: 0.3rem 0.9rem;
+      font-size: 0.88rem;
+      font-weight: 900;
+    }
+
+    .gameover-stats {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+
+    .go-stat {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+
+    .go-stat-num {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--accent-text);
+    }
+
+    .go-stat-lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      overflow-wrap: break-word;
+    }
+
+    .gameover-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-top: 0.2rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- BARRA SUPERIOR FIJA CON CONTROL PERSISTENTE DE TAMAÑO DE LETRA -->
+    <header class="top-bar">
+      <div class="top-bar-row">
+        <div class="brand-group">
+          <button id="btn-home" class="icon-btn hidden" type="button" aria-label="Volver al menú principal">
+            ← Menú
+          </button>
+          <span id="brand-title" class="brand-title">🌳 Árboles · Tema 5</span>
+        </div>
+        <div class="top-actions">
+          <button id="btn-sound" class="icon-btn" type="button" aria-label="Activar o silenciar sonido" aria-pressed="true">
+            🔊
+          </button>
+          <button id="btn-theme" class="icon-btn" type="button" aria-label="Cambiar entre modo oscuro y claro">
+            ☀️
+          </button>
+        </div>
+      </div>
+
+      <!-- Control persistente de tamaño de fuente (escala toda la UI y los nodos SVG) -->
+      <div class="font-control" role="group" aria-label="Tamaño de letra y nodos SVG">
+        <span class="font-control-label">Texto</span>
+        <div class="font-pills">
+          <button class="font-btn" type="button" data-level="0" aria-pressed="false" aria-label="Tamaño pequeño">A-</button>
+          <button class="font-btn" type="button" data-level="1" aria-pressed="true" aria-label="Tamaño normal">A</button>
+          <button class="font-btn" type="button" data-level="2" aria-pressed="false" aria-label="Tamaño grande">A+</button>
+          <button class="font-btn" type="button" data-level="3" aria-pressed="false" aria-label="Tamaño muy grande">A++</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- =================================================================
+           VISTA 1: MENÚ PRINCIPAL / SELECTOR DE MODOS
+           ================================================================= -->
+      <section id="view-menu" aria-label="Menú de modos de juego">
+        <div class="hero-card">
+          <span class="hero-tag">Estructuras de Datos · Tema 5</span>
+          <h1>Domina los Árboles</h1>
+          <p>Practica recorridos DFS/BFS, construcción e inserción en ABB y los 3 casos de borrado con retos interactivos.</p>
+          <div class="stats-strip">
+            <div class="stat-pill">
+              <span class="stat-pill-label">🏆 Récord Global</span>
+              <span id="menu-highscore" class="stat-pill-value">0 pts</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-pill-label">🔥 Mejor Racha</span>
+              <span id="menu-beststreak" class="stat-pill-value">0</span>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="section-heading">Elige un modo de juego</h2>
+        <div class="mode-grid">
+          <button class="mode-card" type="button" data-mode="traversal">
+            <div class="mode-icon c-blue">🧭</div>
+            <div class="mode-body">
+              <div class="mode-title-row">
+                <span class="mode-title">1. Recorridos (DFS y BFS)</span>
+                <span class="mode-best" id="best-traversal">🏆 0</span>
+              </div>
+              <div class="mode-desc">Preorden (RID), Inorden (IRD), Postorden (IDR) y Por niveles (BFS) en árboles binarios y n-arios.</div>
+            </div>
+          </button>
+
+          <button class="mode-card" type="button" data-mode="bst-insert">
+            <div class="mode-icon c-green">🌱</div>
+            <div class="mode-body">
+              <div class="mode-title-row">
+                <span class="mode-title">2. Inserción en ABB</span>
+                <span class="mode-best" id="best-bst-insert">🏆 0</span>
+              </div>
+              <div class="mode-desc">Toca el hueco vacío (HI o HD) cumpliendo: subárbol izquierdo &lt; padre &lt; subárbol derecho.</div>
+            </div>
+          </button>
+
+          <button class="mode-card" type="button" data-mode="bst-delete">
+            <div class="mode-icon c-amber">✂️</div>
+            <div class="mode-body">
+              <div class="mode-title-row">
+                <span class="mode-title">3. Borrado en ABB (3 casos)</span>
+                <span class="mode-best" id="best-bst-delete">🏆 0</span>
+              </div>
+              <div class="mode-desc">Identifica y ejecuta: Caso 1 (hoja), Caso 2 (1 hijo) y Caso 3 (2 hijos · sucesor inorden).</div>
+            </div>
+          </button>
+
+          <button class="mode-card" type="button" data-mode="mixed">
+            <div class="mode-icon c-purple">⚡</div>
+            <div class="mode-body">
+              <div class="mode-title-row">
+                <span class="mode-title">4. Desafío Mixto Tema 5</span>
+                <span class="mode-best" id="best-mixed">🏆 0</span>
+              </div>
+              <div class="mode-desc">Rondas progresivas que alternan recorridos, inserción y borrado en ABB.</div>
+            </div>
+          </button>
+        </div>
+
+        <details class="cheat-details">
+          <summary>
+            <span>📖 Chuleta rápida del Tema 5</span>
+            <span aria-hidden="true">▾</span>
+          </summary>
+          <div class="cheat-content">
+            <div class="cheat-block">
+              <strong>Recorridos de Árboles</strong>
+              <ul class="cheat-list">
+                <li><b>Preorden (RID):</b> Raíz → Izquierda → Derecha.</li>
+                <li><b>Inorden (IRD):</b> Izquierda → Raíz → Derecha (binarios; en un ABB devuelve los datos ordenados).</li>
+                <li><b>Postorden (IDR):</b> Izquierda → Derecha → Raíz (todos los hijos antes que el padre).</li>
+                <li><b>Por niveles (BFS):</b> Nivel 0, nivel 1, nivel 2… siempre de izquierda a derecha.</li>
+              </ul>
+            </div>
+            <div class="cheat-block">
+              <strong>Árbol Binario de Búsqueda (ABB)</strong>
+              <ul class="cheat-list">
+                <li>Todo el <b>subárbol izquierdo</b> es menor que el padre; todo el <b>subárbol derecho</b> es mayor.</li>
+                <li>Cada inserción coloca una hoja nueva en un hueco vacío (HI o HD).</li>
+              </ul>
+            </div>
+            <div class="cheat-block">
+              <strong>Borrado en ABB (3 casos)</strong>
+              <ul class="cheat-list">
+                <li><b>Caso 1 (Hoja):</b> 0 hijos → eliminación directa.</li>
+                <li><b>Caso 2 (1 hijo):</b> El abuelo adopta directamente al nieto (o pasa a ser raíz).</li>
+                <li><b>Caso 3 (2 hijos):</b> Sustituir por su <b>sucesor inorden</b> (el nodo más a la izquierda del subárbol derecho).</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- =================================================================
+           VISTA 2: PANTALLA DE JUEGO ACTIVO
+           ================================================================= -->
+      <section id="view-game" class="hidden" aria-label="Área de juego">
+        <!-- HUD: Vidas, Puntos y Racha -->
+        <div class="hud-bar" aria-live="polite">
+          <div id="hud-lives" class="lives-box" aria-label="3 vidas restantes">
+            <span class="heart">❤️</span>
+            <span class="heart">❤️</span>
+            <span class="heart">❤️</span>
+          </div>
+          <div class="score-box">
+            <span id="hud-score" class="score-val">0 pts</span>
+            <span id="hud-round" class="score-sub">Ronda 1 · 🏆 0</span>
+          </div>
+          <div id="hud-streak" class="streak-badge">🔥 x0</div>
+        </div>
+
+        <!-- Filtros rápidos para practicar un recorrido o caso concreto -->
+        <div id="subfilter-bar" class="subfilter-bar hidden" role="group" aria-label="Filtrar tipo de reto"></div>
+
+        <!-- Tarjeta principal de juego -->
+        <div id="game-card" class="game-card">
+          <div id="points-toast" class="points-toast" aria-hidden="true">+100 pts</div>
+
+          <div class="mission-header">
+            <div id="mission-badges" class="mission-badges"></div>
+            <button id="btn-hint" class="hint-toggle" type="button" aria-expanded="false">💡 Regla</button>
+          </div>
+
+          <div id="mission-prompt" class="mission-prompt"></div>
+          <div id="hint-box" class="hint-box hidden"></div>
+
+          <!-- Tira de progreso (secuencia recorrida o cola de números a insertar) -->
+          <div id="sequence-strip" class="sequence-strip hidden"></div>
+
+          <!-- Lienzo SVG responsivo -->
+          <div class="svg-stage">
+            <svg id="tree-svg" class="tree-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama interactivo del árbol"></svg>
+          </div>
+
+          <!-- Botones de elección de caso (Fase 1 del Borrado en ABB) -->
+          <div id="case-choices" class="case-choices hidden">
+            <button class="choice-btn" type="button" data-case="1">
+              <strong>Caso 1: Nodo hoja (0 hijos)</strong>
+              <span>Eliminación directa del nodo.</span>
+            </button>
+            <button class="choice-btn" type="button" data-case="2">
+              <strong>Caso 2: Nodo con 1 hijo</strong>
+              <span>El abuelo adopta al nieto (o pasa a ser la raíz).</span>
+            </button>
+            <button class="choice-btn" type="button" data-case="3">
+              <strong>Caso 3: Nodo con 2 hijos</strong>
+              <span>Sustituir por el sucesor inorden (más a la izquierda del subárbol derecho).</span>
+            </button>
+          </div>
+
+          <!-- Panel de retroalimentación pedagógica -->
+          <div id="feedback-panel" class="feedback-panel hidden" role="status" aria-live="polite">
+            <div id="feedback-title" class="feedback-title"></div>
+            <div id="feedback-body"></div>
+          </div>
+
+          <!-- Botón para pasar al siguiente reto -->
+          <button id="btn-next" class="primary-btn hidden" type="button">
+            Siguiente reto →
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           VISTA 3: GAME OVER
+           ================================================================= -->
+      <section id="view-gameover" class="hidden" aria-label="Fin de la partida">
+        <div class="gameover-card">
+          <div class="gameover-icon">💔</div>
+          <h2>¡Fin de la partida!</h2>
+          <div id="go-record-banner" class="record-banner hidden">🎉 ¡Nuevo Récord Personal!</div>
+          <p style="margin: 0; color: var(--text-secondary); font-size: 0.94rem;">
+            Te quedaste sin vidas, pero cada error consolida las reglas del Tema 5.
+          </p>
+
+          <div class="gameover-stats">
+            <div class="go-stat">
+              <span id="go-score" class="go-stat-num">0</span>
+              <span class="go-stat-lbl">Puntos</span>
+            </div>
+            <div class="go-stat">
+              <span id="go-best" class="go-stat-num">0</span>
+              <span class="go-stat-lbl">Récord</span>
+            </div>
+            <div class="go-stat">
+              <span id="go-streak" class="go-stat-num">0</span>
+              <span class="go-stat-lbl">Mejor racha</span>
+            </div>
+          </div>
+
+          <div class="gameover-actions">
+            <button id="btn-restart" class="primary-btn" type="button">🔄 Jugar de nuevo</button>
+            <button id="btn-go-menu" class="secondary-btn" type="button">🏠 Cambiar modo</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. CONFIGURACIÓN, PERSISTENCIA Y ESCALA DE NODOS SVG
+         ======================================================================= */
+      const STORAGE_KEY = 'arboles_tema5_save_v1';
+
+      // Métricas SVG que escalan radio, tipografía y grosor según A-, A, A+, A++
+      const SVG_METRICS = [
+        { radius: 18, slotRadius: 15, fontSize: 13.5, slotFont: 10.5, fontWeight: 700, stroke: 2.4, edgeStroke: 2.2, badgeR: 9, badgeFont: 9.5 },
+        { radius: 22, slotRadius: 18, fontSize: 16.5, slotFont: 12, fontWeight: 800, stroke: 2.8, edgeStroke: 2.5, badgeR: 10.5, badgeFont: 11 },
+        { radius: 26, slotRadius: 21, fontSize: 19.5, slotFont: 13.5, fontWeight: 800, stroke: 3.3, edgeStroke: 2.9, badgeR: 12, badgeFont: 12.5 },
+        { radius: 30, slotRadius: 23, fontSize: 22.5, slotFont: 15, fontWeight: 900, stroke: 3.8, edgeStroke: 3.3, badgeR: 13.5, badgeFont: 14 }
+      ];
+
+      const DEFAULT_SAVE = {
+        theme: 'dark',
+        fontLevel: 1,
+        sound: true,
+        globalHighScore: 0,
+        bestStreak: 0,
+        modeHighScores: {
+          traversal: 0,
+          'bst-insert': 0,
+          'bst-delete': 0,
+          mixed: 0
+        }
+      };
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+          const parsed = JSON.parse(raw);
+          return {
+            ...DEFAULT_SAVE,
+            ...parsed,
+            modeHighScores: { ...DEFAULT_SAVE.modeHighScores, ...(parsed.modeHighScores || {}) }
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+        }
+      }
+
+      function persistSave() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+        } catch (e) {
+          // Ignorar si Safari en navegación privada restringe localStorage
+        }
+      }
+
+      const saveData = loadSave();
+
+      /* =======================================================================
+         2. AUDIO SINTETIZADO LIGERO (WEB AUDIO API, SIN RECURSOS EXTERNOS)
+         ======================================================================= */
+      let audioCtx = null;
+      function playTone(type) {
+        if (!saveData.sound) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === 'ok') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.09);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.start(now);
+            osc.stop(now + 0.17);
+          } else if (type === 'win') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.08);
+            osc.frequency.setValueAtTime(783.99, now + 0.16);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+            osc.start(now);
+            osc.stop(now + 0.36);
+          } else if (type === 'err') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(210, now);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.18);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now);
+            osc.stop(now + 0.23);
+          }
+        } catch (e) {
+          // Silencioso si el navegador bloquea el audio
+        }
+      }
+
+      /* =======================================================================
+         3. UTILIDADES Y ESTRUCTURAS DE ÁRBOLES
+         ======================================================================= */
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function uniqueNumbers(count, min = 5, max = 95) {
+        const set = new Set();
+        while (set.size < count) set.add(randInt(min, max));
+        return Array.from(set);
+      }
+
+      let nextNodeId = 1;
+      function makeBinaryNode(value) {
+        return { id: 'n' + (nextNodeId++), value, left: null, right: null };
+      }
+
+      function makeNaryNode(value) {
+        return { id: 'n' + (nextNodeId++), value, children: [] };
+      }
+
+      function bstInsertNode(root, value) {
+        if (!root) return makeBinaryNode(value);
+        let cur = root;
+        while (true) {
+          if (value < cur.value) {
+            if (!cur.left) {
+              cur.left = makeBinaryNode(value);
+              return root;
+            }
+            cur = cur.left;
+          } else {
+            if (!cur.right) {
+              cur.right = makeBinaryNode(value);
+              return root;
+            }
+            cur = cur.right;
+          }
+        }
+      }
+
+      function getBinaryDepth(node, d = 0) {
+        if (!node) return d - 1;
+        return Math.max(d, getBinaryDepth(node.left, d + 1), getBinaryDepth(node.right, d + 1));
+      }
+
+      function collectBinaryNodes(node, list = [], parent = null, side = null, depth = 0) {
+        if (!node) return list;
+        list.push({ node, parent, side, depth });
+        collectBinaryNodes(node.left, list, node, 'L', depth + 1);
+        collectBinaryNodes(node.right, list, node, 'R', depth + 1);
+        return list;
+      }
+
+      function isInBinarySubtree(subtreeRoot, targetId) {
+        if (!subtreeRoot) return false;
+        if (subtreeRoot.id === targetId) return true;
+        return isInBinarySubtree(subtreeRoot.left, targetId) || isInBinarySubtree(subtreeRoot.right, targetId);
+      }
+
+      function buildDepthMap(root, isNary) {
+        const map = new Map();
+        function walk(node, d) {
+          if (!node) return;
+          map.set(node.id, d);
+          if (isNary) {
+            for (const ch of node.children) walk(ch, d + 1);
+          } else {
+            walk(node.left, d + 1);
+            walk(node.right, d + 1);
+          }
+        }
+        walk(root, 0);
+        return map;
+      }
+
+      /* =======================================================================
+         4. ALGORITMOS DE RECORRIDOS (PREORDEN, INORDEN, POSTORDEN, BFS)
+         ======================================================================= */
+      function computeTraversal(root, isNary, type) {
+        const result = [];
+        if (!root) return result;
+
+        if (type === 'bfs') {
+          const queue = [root];
+          while (queue.length > 0) {
+            const cur = queue.shift();
+            result.push(cur);
+            if (isNary) {
+              for (const ch of cur.children) queue.push(ch);
+            } else {
+              if (cur.left) queue.push(cur.left);
+              if (cur.right) queue.push(cur.right);
+            }
+          }
+          return result;
+        }
+
+        function dfs(node) {
+          if (!node) return;
+          if (type === 'preorder') {
+            result.push(node);
+            if (isNary) {
+              for (const ch of node.children) dfs(ch);
+            } else {
+              dfs(node.left);
+              dfs(node.right);
+            }
+          } else if (type === 'inorder') {
+            dfs(node.left);
+            result.push(node);
+            dfs(node.right);
+          } else if (type === 'postorder') {
+            if (isNary) {
+              for (const ch of node.children) dfs(ch);
+            } else {
+              dfs(node.left);
+              dfs(node.right);
+            }
+            result.push(node);
+          }
+        }
+
+        dfs(root);
+        return result;
+      }
+
+      /* =======================================================================
+         5. GENERADORES DE RETOS (TEMA 5)
+         ======================================================================= */
+      function generateBinaryTree(minNodes = 6, maxNodes = 9) {
+        const count = randInt(minNodes, maxNodes);
+        for (let attempt = 0; attempt < 90; attempt++) {
+          const vals = uniqueNumbers(count, 5, 95);
+          let root = null;
+          for (const v of vals) root = bstInsertNode(root, v);
+          const depth = getBinaryDepth(root);
+          if (depth >= 2 && depth <= 3 && root.left && root.right) {
+            return root;
+          }
+        }
+        const fallback = [50, 25, 75, 12, 37, 62, 88].slice(0, count);
+        let root = null;
+        for (const v of fallback) root = bstInsertNode(root, v);
+        return root;
+      }
+
+      function generateNaryTree(minNodes = 6, maxNodes = 9) {
+        const count = randInt(minNodes, maxNodes);
+        const vals = uniqueNumbers(count, 4, 96);
+        let idx = 0;
+        const root = makeNaryNode(vals[idx++]);
+        const lvl1Count = count >= 8 ? 3 : randInt(2, 3);
+        for (let i = 0; i < lvl1Count && idx < count; i++) {
+          root.children.push(makeNaryNode(vals[idx++]));
+        }
+        const candidates = root.children.slice();
+        while (idx < count) {
+          const parent = candidates[randInt(0, candidates.length - 1)];
+          if (parent.children.length < 3) {
+            parent.children.push(makeNaryNode(vals[idx++]));
+          }
+        }
+        return root;
+      }
+
+      // Modo 1: Recorridos (DFS y BFS)
+      function createTraversalChallenge(subFilter) {
+        const types = ['preorder', 'inorder', 'postorder', 'bfs'];
+        const traversalType = (subFilter && subFilter !== 'all')
+          ? subFilter
+          : types[randInt(0, types.length - 1)];
+
+        // Inorden siempre en árbol binario; los demás mezclan binario y n-ario
+        const isNary = traversalType !== 'inorder' && Math.random() < 0.35;
+        const root = isNary ? generateNaryTree(6, 9) : generateBinaryTree(6, 9);
+        const expectedNodes = computeTraversal(root, isNary, traversalType);
+        const depthMap = buildDepthMap(root, isNary);
+
+        const metaMap = {
+          preorder: {
+            tag: 'PREORDEN (RID)',
+            prompt: isNary
+              ? 'Toca los nodos en Preorden: Raíz → Hijos (izq. a der.)'
+              : 'Toca los nodos en Preorden (RID): Raíz → Izq → Der',
+            hint: isNary
+              ? 'Visita primero el nodo padre y luego recorre cada hijo completo de izquierda a derecha.'
+              : 'Regla RID: 1º Raíz, 2º todo el subárbol izquierdo, 3º todo el subárbol derecho.'
+          },
+          inorder: {
+            tag: 'INORDEN (IRD)',
+            prompt: 'Toca los nodos en Inorden (IRD): Izq → Raíz → Der',
+            hint: 'Regla IRD: baja todo lo posible a la izquierda, luego visita la raíz y después el subárbol derecho.'
+          },
+          postorder: {
+            tag: 'POSTORDEN (IDR)',
+            prompt: isNary
+              ? 'Toca los nodos en Postorden: Hijos (izq. a der.) → Raíz'
+              : 'Toca los nodos en Postorden (IDR): Izq → Der → Raíz',
+            hint: 'Regla IDR: nunca visites un nodo antes de visitar todos sus hijos. La raíz siempre es la última.'
+          },
+          bfs: {
+            tag: 'POR NIVELES (BFS)',
+            prompt: 'Toca los nodos Por Niveles (BFS): nivel a nivel, izq. → der.',
+            hint: 'Recorrido en anchura: completa todos los nodos de un nivel (de izquierda a derecha) antes de bajar al siguiente.'
+          }
+        };
+
+        return {
+          kind: 'traversal',
+          traversalType,
+          isNary,
+          root,
+          expectedNodes,
+          depthMap,
+          stepIndex: 0,
+          visitedOrder: new Map(),
+          meta: metaMap[traversalType],
+          completed: false
+        };
+      }
+
+      // Modo 2: Inserción en ABB (árbol vacío en la ronda 1 o parcial en rondas siguientes)
+      function createInsertChallenge(roundNumber) {
+        const startEmpty = (roundNumber === 1 && gameState.mode === 'bst-insert');
+        const initialCount = startEmpty ? 0 : randInt(2, 3);
+        const insertCount = startEmpty ? 5 : 4;
+        const total = initialCount + insertCount;
+
+        let chosenSeq = null;
+        for (let attempt = 0; attempt < 120; attempt++) {
+          const seq = uniqueNumbers(total, 6, 94);
+          let testRoot = null;
+          for (const v of seq) testRoot = bstInsertNode(testRoot, v);
+          const depth = getBinaryDepth(testRoot);
+          if (depth >= 2 && depth <= 3 && testRoot.left && testRoot.right) {
+            chosenSeq = seq;
+            break;
+          }
+        }
+        if (!chosenSeq) {
+          chosenSeq = [50, 25, 75, 15, 38, 63, 86].slice(0, total);
+        }
+
+        let root = null;
+        for (let i = 0; i < initialCount; i++) {
+          root = bstInsertNode(root, chosenSeq[i]);
+        }
+
+        return {
+          kind: 'bst-insert',
+          root,
+          queue: chosenSeq.slice(initialCount),
+          queueIndex: 0,
+          insertedIds: new Set(),
+          completed: false
+        };
+      }
+
+      function findCorrectInsertSlot(root, value) {
+        if (!root) {
+          return { slotId: 'slot-root', parent: null, side: 'ROOT', trace: [] };
+        }
+        let cur = root;
+        const trace = [];
+        while (true) {
+          if (value < cur.value) {
+            trace.push(`${value} < ${cur.value} → izquierda`);
+            if (!cur.left) {
+              return { slotId: `slot-${cur.id}-L`, parent: cur, side: 'L', trace };
+            }
+            cur = cur.left;
+          } else {
+            trace.push(`${value} > ${cur.value} → derecha`);
+            if (!cur.right) {
+              return { slotId: `slot-${cur.id}-R`, parent: cur, side: 'R', trace };
+            }
+            cur = cur.right;
+          }
+        }
+      }
+
+      // Modo 3: Borrado en ABB (Casos 1, 2 y 3)
+      function createDeleteChallenge(subFilter) {
+        const desiredCase = (subFilter && subFilter !== 'all')
+          ? Number(subFilter)
+          : randInt(1, 3);
+
+        for (let attempt = 0; attempt < 150; attempt++) {
+          const root = generateBinaryTree(6, 9);
+          const all = collectBinaryNodes(root);
+
+          let candidates = [];
+          if (desiredCase === 1) {
+            candidates = all.filter(item => !item.node.left && !item.node.right);
+          } else if (desiredCase === 2) {
+            candidates = all.filter(item => item.parent && ((item.node.left !== null) !== (item.node.right !== null)));
+            if (candidates.length === 0) {
+              candidates = all.filter(item => (item.node.left !== null) !== (item.node.right !== null));
+            }
+          } else {
+            const rich = all.filter(item => item.node.left && item.node.right && item.node.right.left);
+            const any2 = all.filter(item => item.node.left && item.node.right);
+            candidates = (rich.length > 0 && Math.random() < 0.72) ? rich : any2;
+          }
+
+          if (candidates.length > 0) {
+            const pick = candidates[randInt(0, candidates.length - 1)];
+            let successor = null;
+            if (desiredCase === 3) {
+              let cur = pick.node.right;
+              while (cur.left) cur = cur.left;
+              successor = cur;
+            }
+            return {
+              kind: 'bst-delete',
+              root,
+              target: pick.node,
+              targetParent: pick.parent,
+              targetSide: pick.side,
+              caseType: desiredCase,
+              onlyChild: desiredCase === 2 ? (pick.node.left || pick.node.right) : null,
+              successor,
+              phase: 'classify',
+              highlightIds: new Set(),
+              completed: false
+            };
+          }
+        }
+
+        // Respaldo determinista
+        const vals = [50, 25, 75, 12, 37, 62, 88, 56];
+        let root = null;
+        for (const v of vals) root = bstInsertNode(root, v);
+        const all = collectBinaryNodes(root);
+        let pick;
+        if (desiredCase === 1) pick = all.find(x => x.node.value === 12);
+        else if (desiredCase === 2) pick = all.find(x => x.node.value === 62);
+        else pick = all.find(x => x.node.value === 50);
+
+        let successor = null;
+        if (desiredCase === 3) {
+          let cur = pick.node.right;
+          while (cur.left) cur = cur.left;
+          successor = cur;
+        }
+        return {
+          kind: 'bst-delete',
+          root,
+          target: pick.node,
+          targetParent: pick.parent,
+          targetSide: pick.side,
+          caseType: desiredCase,
+          onlyChild: desiredCase === 2 ? (pick.node.left || pick.node.right) : null,
+          successor,
+          phase: 'classify',
+          highlightIds: new Set(),
+          completed: false
+        };
+      }
+
+      function applyBstDeletion(challenge) {
+        const { target, targetParent, targetSide, caseType, onlyChild, successor } = challenge;
+
+        if (caseType === 1) {
+          if (!targetParent) challenge.root = null;
+          else if (targetSide === 'L') targetParent.left = null;
+          else targetParent.right = null;
+        } else if (caseType === 2) {
+          if (!targetParent) challenge.root = onlyChild;
+          else if (targetSide === 'L') targetParent.left = onlyChild;
+          else targetParent.right = onlyChild;
+          if (onlyChild) challenge.highlightIds.add(onlyChild.id);
+        } else if (caseType === 3) {
+          let succParent = target;
+          let cur = target.right;
+          while (cur.left) {
+            succParent = cur;
+            cur = cur.left;
+          }
+          target.value = successor.value;
+          if (succParent === target) succParent.right = successor.right;
+          else succParent.left = successor.right;
+          challenge.highlightIds.add(target.id);
+        }
+      }
+
+      /* =======================================================================
+         6. MOTOR DE LAYOUT SVG RESPONSIVO (SIN SOLAPAMIENTOS)
+         ======================================================================= */
+      function computeLayout(challenge) {
+        const m = SVG_METRICS[saveData.fontLevel] || SVG_METRICS[1];
+        const nodes = [];
+        const edges = [];
+
+        // Caso especial: ABB inicialmente vacío (1 hueco RAÍZ centrado)
+        if (challenge.kind === 'bst-insert' && !challenge.root) {
+          const vw = 350;
+          const vh = 200;
+          nodes.push({
+            id: 'slot-root',
+            label: 'RAÍZ',
+            x: vw / 2,
+            y: vh / 2,
+            isSlot: true,
+            slotMeta: { parent: null, side: 'ROOT' }
+          });
+          return { nodes, edges, viewBox: `0 0 ${vw} ${vh}`, metrics: m };
+        }
+
+        if (challenge.kind === 'traversal' && challenge.isNary) {
+          // Layout bottom-up para árboles N-arios
+          const leafStep = m.radius * 2.75;
+          const rowStep = m.radius * 2.95;
+          let leafCursor = 0;
+          const posMap = new Map();
+
+          function placeNary(node, depth) {
+            const y = depth * rowStep;
+            if (!node.children || node.children.length === 0) {
+              const x = leafCursor * leafStep;
+              leafCursor++;
+              posMap.set(node.id, { x, y, node });
+              return x;
+            }
+            const childXs = node.children.map(ch => placeNary(ch, depth + 1));
+            const x = (childXs[0] + childXs[childXs.length - 1]) / 2;
+            posMap.set(node.id, { x, y, node });
+            return x;
+          }
+
+          placeNary(challenge.root, 0);
+
+          for (const [id, info] of posMap.entries()) {
+            nodes.push({ id, label: String(info.node.value), x: info.x, y: info.y, isSlot: false, raw: info.node });
+            for (const ch of info.node.children) {
+              const cp = posMap.get(ch.id);
+              edges.push({ x1: info.x, y1: info.y, x2: cp.x, y2: cp.y, dashed: false });
+            }
+          }
+        } else {
+          // Layout por rango Inorden para árboles Binarios (con o sin huecos HI/HD)
+          // Garantía matemática: 2 nodos al mismo nivel tienen distancia horizontal >= 2 * colStep
+          const includeSlots = (challenge.kind === 'bst-insert' && !challenge.completed);
+          const colStep = includeSlots ? m.radius * 1.32 : m.radius * 1.48;
+          const rowStep = m.radius * 2.85;
+          let colIndex = 0;
+          const posMap = new Map();
+
+          function placeBinary(node, depth) {
+            if (!node) return;
+            const y = depth * rowStep;
+
+            if (node.left) {
+              placeBinary(node.left, depth + 1);
+            } else if (includeSlots) {
+              const slotId = `slot-${node.id}-L`;
+              posMap.set(slotId, {
+                id: slotId,
+                label: 'HI',
+                x: (colIndex++) * colStep,
+                y: (depth + 1) * rowStep,
+                isSlot: true,
+                slotMeta: { parent: node, side: 'L' }
+              });
+            }
+
+            posMap.set(node.id, {
+              id: node.id,
+              label: String(node.value),
+              x: (colIndex++) * colStep,
+              y,
+              isSlot: false,
+              raw: node
+            });
+
+            if (node.right) {
+              placeBinary(node.right, depth + 1);
+            } else if (includeSlots) {
+              const slotId = `slot-${node.id}-R`;
+              posMap.set(slotId, {
+                id: slotId,
+                label: 'HD',
+                x: (colIndex++) * colStep,
+                y: (depth + 1) * rowStep,
+                isSlot: true,
+                slotMeta: { parent: node, side: 'R' }
+              });
+            }
+          }
+
+          placeBinary(challenge.root, 0);
+
+          for (const item of posMap.values()) {
+            nodes.push(item);
+            if (!item.isSlot) {
+              const node = item.raw;
+              if (node.left) {
+                const lp = posMap.get(node.left.id);
+                edges.push({ x1: item.x, y1: item.y, x2: lp.x, y2: lp.y, dashed: false });
+              } else if (includeSlots) {
+                const sp = posMap.get(`slot-${node.id}-L`);
+                if (sp) edges.push({ x1: item.x, y1: item.y, x2: sp.x, y2: sp.y, dashed: true });
+              }
+              if (node.right) {
+                const rp = posMap.get(node.right.id);
+                edges.push({ x1: item.x, y1: item.y, x2: rp.x, y2: rp.y, dashed: false });
+              } else if (includeSlots) {
+                const sp = posMap.get(`slot-${node.id}-R`);
+                if (sp) edges.push({ x1: item.x, y1: item.y, x2: sp.x, y2: sp.y, dashed: true });
+              }
+            }
+          }
+        }
+
+        // Calcular bounding box centrado con márgenes amplios
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const n of nodes) {
+          if (n.x < minX) minX = n.x;
+          if (n.x > maxX) maxX = n.x;
+          if (n.y < minY) minY = n.y;
+          if (n.y > maxY) maxY = n.y;
+        }
+
+        const padX = m.radius + 20;
+        const padTop = m.radius + 20;
+        const padBottom = m.radius + 18;
+
+        const rawW = (maxX - minX) + padX * 2;
+        const rawH = (maxY - minY) + padTop + padBottom;
+
+        const viewW = Math.max(rawW, 345);
+        const viewH = Math.max(rawH, 195);
+
+        const offsetX = (viewW - (maxX - minX)) / 2 - minX;
+        const offsetY = (viewH - (maxY - minY)) / 2 - minY;
+
+        for (const n of nodes) {
+          n.x += offsetX;
+          n.y += offsetY;
+        }
+        for (const e of edges) {
+          e.x1 += offsetX;
+          e.y1 += offsetY;
+          e.x2 += offsetX;
+          e.y2 += offsetY;
+        }
+
+        return {
+          nodes,
+          edges,
+          viewBox: `0 0 ${viewW.toFixed(1)} ${viewH.toFixed(1)}`,
+          metrics: m
+        };
+      }
+
+      /* =======================================================================
+         7. ESTADO DEL JUEGO Y REFERENCIAS DOM
+         ======================================================================= */
+      const gameState = {
+        screen: 'menu',
+        mode: 'traversal',
+        subFilter: 'all',
+        lives: 3,
+        maxLives: 3,
+        score: 0,
+        streak: 0,
+        runBestStreak: 0,
+        beatGlobalRecord: false,
+        round: 1,
+        challenge: null,
+        errorNodeId: null,
+        errorTimer: null,
+        toastTimer: null
+      };
+
+      const el = {
+        viewMenu: document.getElementById('view-menu'),
+        viewGame: document.getElementById('view-game'),
+        viewGameOver: document.getElementById('view-gameover'),
+        btnHome: document.getElementById('btn-home'),
+        brandTitle: document.getElementById('brand-title'),
+        btnTheme: document.getElementById('btn-theme'),
+        btnSound: document.getElementById('btn-sound'),
+        fontBtns: Array.from(document.querySelectorAll('.font-btn')),
+        modeCards: Array.from(document.querySelectorAll('.mode-card')),
+
+        menuHighscore: document.getElementById('menu-highscore'),
+        menuBestStreak: document.getElementById('menu-beststreak'),
+        bestTraversal: document.getElementById('best-traversal'),
+        bestBstInsert: document.getElementById('best-bst-insert'),
+        bestBstDelete: document.getElementById('best-bst-delete'),
+        bestMixed: document.getElementById('best-mixed'),
+
+        hudLives: document.getElementById('hud-lives'),
+        hudScore: document.getElementById('hud-score'),
+        hudRound: document.getElementById('hud-round'),
+        hudStreak: document.getElementById('hud-streak'),
+        subfilterBar: document.getElementById('subfilter-bar'),
+
+        gameCard: document.getElementById('game-card'),
+        pointsToast: document.getElementById('points-toast'),
+        missionBadges: document.getElementById('mission-badges'),
+        btnHint: document.getElementById('btn-hint'),
+        missionPrompt: document.getElementById('mission-prompt'),
+        hintBox: document.getElementById('hint-box'),
+        sequenceStrip: document.getElementById('sequence-strip'),
+        treeSvg: document.getElementById('tree-svg'),
+        caseChoices: document.getElementById('case-choices'),
+        choiceBtns: Array.from(document.querySelectorAll('.choice-btn')),
+        feedbackPanel: document.getElementById('feedback-panel'),
+        feedbackTitle: document.getElementById('feedback-title'),
+        feedbackBody: document.getElementById('feedback-body'),
+        btnNext: document.getElementById('btn-next'),
+
+        goRecordBanner: document.getElementById('go-record-banner'),
+        goScore: document.getElementById('go-score'),
+        goBest: document.getElementById('go-best'),
+        goStreak: document.getElementById('go-streak'),
+        btnRestart: document.getElementById('btn-restart'),
+        btnGoMenu: document.getElementById('btn-go-menu')
+      };
+
+      /* =======================================================================
+         8. RENDERIZADO DE UI Y SVG
+         ======================================================================= */
+      function applyThemeAndFont() {
+        document.documentElement.setAttribute('data-theme', saveData.theme);
+        document.documentElement.setAttribute('data-font', String(saveData.fontLevel));
+        el.btnTheme.textContent = saveData.theme === 'dark' ? '☀️' : '🌙';
+        el.btnTheme.setAttribute('aria-label', saveData.theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+        el.btnSound.textContent = saveData.sound ? '🔊' : '🔇';
+        el.btnSound.setAttribute('aria-pressed', String(saveData.sound));
+
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', saveData.theme === 'dark' ? '#0b101b' : '#ffffff');
+        }
+
+        el.fontBtns.forEach(btn => {
+          btn.setAttribute('aria-pressed', String(Number(btn.dataset.level) === saveData.fontLevel));
+        });
+
+        // Re-renderizar el árbol SVG para adaptar tamaño de nodos y grosor de números al instante
+        if (gameState.screen === 'game' && gameState.challenge) {
+          renderTreeSvg();
+        }
+      }
+
+      function updateMenuStats() {
+        el.menuHighscore.textContent = `${saveData.globalHighScore} pts`;
+        el.menuBestStreak.textContent = String(saveData.bestStreak);
+        el.bestTraversal.textContent = `🏆 ${saveData.modeHighScores.traversal}`;
+        el.bestBstInsert.textContent = `🏆 ${saveData.modeHighScores['bst-insert']}`;
+        el.bestBstDelete.textContent = `🏆 ${saveData.modeHighScores['bst-delete']}`;
+        el.bestMixed.textContent = `🏆 ${saveData.modeHighScores.mixed}`;
+      }
+
+      function showScreen(name) {
+        gameState.screen = name;
+        el.viewMenu.classList.toggle('hidden', name !== 'menu');
+        el.viewGame.classList.toggle('hidden', name !== 'game');
+        el.viewGameOver.classList.toggle('hidden', name !== 'gameover');
+        el.btnHome.classList.toggle('hidden', name === 'menu');
+
+        if (name === 'menu') {
+          el.brandTitle.textContent = '🌳 Árboles · Tema 5';
+          updateMenuStats();
+        } else {
+          const labels = {
+            traversal: 'Recorridos',
+            'bst-insert': 'Inserción ABB',
+            'bst-delete': 'Borrado ABB',
+            mixed: 'Mixto Tema 5'
+          };
+          el.brandTitle.textContent = labels[gameState.mode] || 'Árboles';
+        }
+      }
+
+      function renderHud() {
+        el.hudLives.innerHTML = '';
+        for (let i = 0; i < gameState.maxLives; i++) {
+          const span = document.createElement('span');
+          span.className = 'heart' + (i >= gameState.lives ? ' lost' : '');
+          span.textContent = '❤️';
+          el.hudLives.appendChild(span);
+        }
+        el.hudLives.setAttribute('aria-label', `${gameState.lives} de ${gameState.maxLives} vidas restantes`);
+
+        const modeBest = Math.max(saveData.modeHighScores[gameState.mode] || 0, gameState.score);
+        el.hudScore.textContent = `${gameState.score} pts`;
+        el.hudRound.textContent = `Ronda ${gameState.round} · 🏆 ${modeBest}`;
+        el.hudStreak.textContent = `🔥 x${gameState.streak}`;
+        el.hudStreak.classList.toggle('hot', gameState.streak >= 2);
+      }
+
+      function renderSubfilters() {
+        const bar = el.subfilterBar;
+        bar.innerHTML = '';
+        let options = null;
+
+        if (gameState.mode === 'traversal') {
+          options = [
+            { id: 'all', label: 'Todos' },
+            { id: 'preorder', label: 'Preorden' },
+            { id: 'inorder', label: 'Inorden' },
+            { id: 'postorder', label: 'Postorden' },
+            { id: 'bfs', label: 'BFS' }
+          ];
+        } else if (gameState.mode === 'bst-delete') {
+          options = [
+            { id: 'all', label: 'Todos los casos' },
+            { id: '1', label: 'Caso 1 (Hoja)' },
+            { id: '2', label: 'Caso 2 (1 hijo)' },
+            { id: '3', label: 'Caso 3 (2 hijos)' }
+          ];
+        }
+
+        if (!options) {
+          bar.classList.add('hidden');
+          return;
+        }
+
+        bar.classList.remove('hidden');
+        for (const opt of options) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'subfilter-btn';
+          btn.textContent = opt.label;
+          btn.setAttribute('aria-pressed', String(gameState.subFilter === opt.id));
+          btn.addEventListener('click', () => {
+            if (gameState.subFilter === opt.id) return;
+            gameState.subFilter = opt.id;
+            renderSubfilters();
+            loadNextChallenge(false);
+          });
+          bar.appendChild(btn);
+        }
+      }
+
+      function showToast(text) {
+        clearTimeout(gameState.toastTimer);
+        el.pointsToast.textContent = text;
+        el.pointsToast.classList.add('show');
+        gameState.toastTimer = setTimeout(() => {
+          el.pointsToast.classList.remove('show');
+        }, 1050);
+      }
+
+      function showFeedback(type, title, bodyHtml) {
+        el.feedbackPanel.className = `feedback-panel ${type}`;
+        el.feedbackTitle.textContent = title;
+        el.feedbackBody.innerHTML = bodyHtml;
+        el.feedbackPanel.classList.remove('hidden');
+      }
+
+      function hideFeedback() {
+        el.feedbackPanel.classList.add('hidden');
+      }
+
+      function triggerShake() {
+        el.gameCard.classList.remove('shake');
+        void el.gameCard.offsetWidth;
+        el.gameCard.classList.add('shake');
+      }
+
+      function addBadge(text, colorClass) {
+        const span = document.createElement('span');
+        span.className = `pill-tag ${colorClass}`;
+        span.textContent = text;
+        el.missionBadges.appendChild(span);
+      }
+
+      function renderMissionUI() {
+        const ch = gameState.challenge;
+        el.missionBadges.innerHTML = '';
+        el.hintBox.classList.add('hidden');
+        el.btnHint.setAttribute('aria-expanded', 'false');
+        el.caseChoices.classList.add('hidden');
+        el.btnNext.classList.toggle('hidden', !ch.completed);
+
+        if (ch.kind === 'traversal') {
+          addBadge(ch.meta.tag, 'blue');
+          addBadge(ch.isNary ? 'Árbol N-ario' : 'Árbol Binario', 'purple');
+          el.missionPrompt.textContent = ch.meta.prompt;
+          el.hintBox.textContent = ch.meta.hint;
+          renderTraversalSequence();
+        } else if (ch.kind === 'bst-insert') {
+          addBadge('INSERCIÓN ABB', 'green');
+          addBadge('Izq < Padre < Der', 'blue');
+          el.hintBox.textContent = 'Compara el número desde la raíz: si es menor baja a la izquierda (HI), si es mayor baja a la derecha (HD), hasta encontrar un hueco vacío.';
+
+          if (ch.completed) {
+            el.missionPrompt.textContent = '¡Secuencia insertada correctamente en el ABB!';
+          } else {
+            const curVal = ch.queue[ch.queueIndex];
+            if (!ch.root) {
+              el.missionPrompt.innerHTML = `Árbol vacío. Toca el hueco <b>RAÍZ</b> para insertar <span class="highlight-val">${curVal}</span>`;
+            } else {
+              el.missionPrompt.innerHTML = `Toca el hueco vacío (<b>HI</b> o <b>HD</b>) para insertar <span class="highlight-val">${curVal}</span>`;
+            }
+          }
+          renderInsertQueue();
+        } else if (ch.kind === 'bst-delete') {
+          addBadge('BORRADO EN ABB', 'amber');
+          addBadge(ch.phase === 'classify' ? 'Paso 1 de 2' : (ch.phase === 'execute' ? 'Paso 2 de 2' : 'Completado'), 'purple');
+          el.sequenceStrip.classList.add('hidden');
+
+          if (ch.phase === 'classify') {
+            el.missionPrompt.innerHTML = `Elimina el nodo <span class="highlight-val">${ch.target.value}</span>. ¿Qué caso de borrado es?`;
+            el.hintBox.textContent = 'Cuenta los hijos directos del nodo resaltado: 0 hijos (Caso 1), 1 hijo (Caso 2) o 2 hijos (Caso 3).';
+            el.caseChoices.classList.remove('hidden');
+            el.choiceBtns.forEach(b => b.classList.remove('wrong'));
+          } else if (ch.phase === 'execute') {
+            if (ch.caseType === 1) {
+              el.missionPrompt.innerHTML = `Caso 1 (Hoja): toca el nodo <span class="highlight-val">${ch.target.value}</span> para eliminarlo directamente.`;
+              el.hintBox.textContent = 'Un nodo hoja no tiene descendientes: se desconecta directamente de su padre.';
+            } else if (ch.caseType === 2) {
+              el.missionPrompt.innerHTML = `Caso 2 (1 hijo): toca el hijo de <span class="highlight-val">${ch.target.value}</span> que será adoptado por el abuelo.`;
+              el.hintBox.textContent = 'El único hijo ocupa el puesto del nodo borrado y el abuelo pasa a apuntar directamente al nieto.';
+            } else {
+              el.missionPrompt.innerHTML = `Caso 3 (2 hijos): toca el <b>sucesor inorden</b> de <span class="highlight-val">${ch.target.value}</span> para sustituirlo.`;
+              el.hintBox.textContent = 'Sucesor inorden: baja un paso al subárbol derecho y luego desciende todo lo posible hacia la izquierda.';
+            }
+          } else {
+            el.missionPrompt.textContent = '¡Eliminación aplicada! Observa el ABB resultante.';
+            el.hintBox.textContent = 'El árbol mantiene intacta la propiedad de ABB: Izquierda < Padre < Derecha.';
+          }
+        }
+      }
+
+      function renderTraversalSequence() {
+        const ch = gameState.challenge;
+        el.sequenceStrip.classList.remove('hidden');
+        el.sequenceStrip.innerHTML = '<span class="seq-label">Orden:</span>';
+
+        for (let i = 0; i < ch.stepIndex; i++) {
+          if (i > 0) {
+            const arr = document.createElement('span');
+            arr.className = 'seq-arrow';
+            arr.textContent = '→';
+            el.sequenceStrip.appendChild(arr);
+          }
+          const chip = document.createElement('span');
+          chip.className = 'seq-chip done';
+          chip.textContent = String(ch.expectedNodes[i].value);
+          el.sequenceStrip.appendChild(chip);
+        }
+
+        if (!ch.completed) {
+          if (ch.stepIndex > 0) {
+            const arr = document.createElement('span');
+            arr.className = 'seq-arrow';
+            arr.textContent = '→';
+            el.sequenceStrip.appendChild(arr);
+          }
+          const nextChip = document.createElement('span');
+          nextChip.className = 'seq-chip current';
+          nextChip.textContent = '?';
+          el.sequenceStrip.appendChild(nextChip);
+        }
+      }
+
+      function renderInsertQueue() {
+        const ch = gameState.challenge;
+        el.sequenceStrip.classList.remove('hidden');
+        el.sequenceStrip.innerHTML = '<span class="seq-label">Cola:</span>';
+
+        ch.queue.forEach((val, idx) => {
+          const chip = document.createElement('span');
+          let cls = 'pending';
+          if (idx < ch.queueIndex) cls = 'done';
+          else if (idx === ch.queueIndex && !ch.completed) cls = 'current';
+          chip.className = `seq-chip ${cls}`;
+          chip.textContent = String(val);
+          el.sequenceStrip.appendChild(chip);
+        });
+      }
+
+      function renderTreeSvg() {
+        const ch = gameState.challenge;
+        const svg = el.treeSvg;
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+        const { nodes, edges, viewBox, metrics } = computeLayout(ch);
+
+        svg.innerHTML = '';
+        svg.setAttribute('viewBox', viewBox);
+
+        // 1. Capa de aristas
+        const edgeLayer = document.createElementNS(SVG_NS, 'g');
+        for (const e of edges) {
+          const line = document.createElementNS(SVG_NS, 'line');
+          line.setAttribute('x1', e.x1.toFixed(1));
+          line.setAttribute('y1', e.y1.toFixed(1));
+          line.setAttribute('x2', e.x2.toFixed(1));
+          line.setAttribute('y2', e.y2.toFixed(1));
+          line.setAttribute('stroke-width', String(metrics.edgeStroke));
+          line.setAttribute('class', 'svg-edge' + (e.dashed ? ' dashed' : ''));
+          edgeLayer.appendChild(line);
+        }
+        svg.appendChild(edgeLayer);
+
+        // 2. Capa de nodos y huecos interactivos
+        const nodeLayer = document.createElementNS(SVG_NS, 'g');
+        for (const n of nodes) {
+          const g = document.createElementNS(SVG_NS, 'g');
+          const classes = ['svg-node-group'];
+
+          const isVisited = ch.kind === 'traversal' && ch.visitedOrder.has(n.id);
+          const isTarget = ch.kind === 'bst-delete' && !ch.completed && ch.target && n.id === ch.target.id;
+          const isNew = (ch.kind === 'bst-insert' && ch.insertedIds.has(n.id)) ||
+                        (ch.kind === 'bst-delete' && ch.highlightIds.has(n.id));
+          const isError = gameState.errorNodeId === n.id;
+
+          if (n.isSlot) classes.push('is-slot');
+          if (isVisited) classes.push('is-visited');
+          if (isTarget) classes.push('is-target');
+          if (isNew) classes.push('is-new');
+          if (isError) classes.push('is-error');
+
+          g.setAttribute('class', classes.join(' '));
+          g.setAttribute('role', 'button');
+          g.setAttribute('tabindex', '0');
+          g.setAttribute('aria-label', n.isSlot
+            ? (n.slotMeta.side === 'ROOT' ? 'Hueco raíz' : `Hueco ${n.label} de ${n.slotMeta.parent.value}`)
+            : `Nodo ${n.label}`);
+
+          const r = n.isSlot ? metrics.slotRadius : metrics.radius;
+
+          // Área táctil generosa sin solapar vecinos
+          const hitCircle = document.createElementNS(SVG_NS, 'circle');
+          hitCircle.setAttribute('cx', n.x.toFixed(1));
+          hitCircle.setAttribute('cy', n.y.toFixed(1));
+          hitCircle.setAttribute('r', String(Math.max(r + 6, 23)));
+          hitCircle.setAttribute('fill', 'transparent');
+          g.appendChild(hitCircle);
+
+          // Halo discontinuo para resaltar el nodo a borrar
+          if (isTarget) {
+            const halo = document.createElementNS(SVG_NS, 'circle');
+            halo.setAttribute('cx', n.x.toFixed(1));
+            halo.setAttribute('cy', n.y.toFixed(1));
+            halo.setAttribute('r', String(r + 6));
+            halo.setAttribute('stroke-width', '2.5');
+            halo.setAttribute('class', 'target-halo');
+            g.appendChild(halo);
+          }
+
+          const circle = document.createElementNS(SVG_NS, 'circle');
+          circle.setAttribute('cx', n.x.toFixed(1));
+          circle.setAttribute('cy', n.y.toFixed(1));
+          circle.setAttribute('r', String(r));
+          circle.setAttribute('stroke-width', String(metrics.stroke));
+          circle.setAttribute('class', 'node-circle');
+          g.appendChild(circle);
+
+          const text = document.createElementNS(SVG_NS, 'text');
+          text.setAttribute('x', n.x.toFixed(1));
+          text.setAttribute('y', n.y.toFixed(1));
+          text.setAttribute('font-size', String(n.isSlot ? metrics.slotFont : metrics.fontSize));
+          text.setAttribute('font-weight', String(metrics.fontWeight));
+          text.setAttribute('class', 'node-label');
+          text.textContent = n.label;
+          g.appendChild(text);
+
+          // Insignia con el número de orden en modo Recorridos
+          if (isVisited) {
+            const orderNum = ch.visitedOrder.get(n.id);
+            const bx = n.x + r * 0.72;
+            const by = n.y - r * 0.72;
+
+            const badgeC = document.createElementNS(SVG_NS, 'circle');
+            badgeC.setAttribute('cx', bx.toFixed(1));
+            badgeC.setAttribute('cy', by.toFixed(1));
+            badgeC.setAttribute('r', String(metrics.badgeR));
+            badgeC.setAttribute('class', 'order-badge-circle');
+            g.appendChild(badgeC);
+
+            const badgeT = document.createElementNS(SVG_NS, 'text');
+            badgeT.setAttribute('x', bx.toFixed(1));
+            badgeT.setAttribute('y', by.toFixed(1));
+            badgeT.setAttribute('font-size', String(metrics.badgeFont));
+            badgeT.setAttribute('class', 'order-badge-text');
+            badgeT.textContent = String(orderNum);
+            g.appendChild(badgeT);
+          }
+
+          const handleActivate = (ev) => {
+            ev.preventDefault();
+            onSvgItemTap(n);
+          };
+
+          g.addEventListener('click', handleActivate);
+          g.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') handleActivate(ev);
+          });
+
+          nodeLayer.appendChild(g);
+        }
+        svg.appendChild(nodeLayer);
+      }
+
+      /* =======================================================================
+         9. PUNTUACIÓN, RACHAS, PENALIZACIONES Y GAME OVER
+         ======================================================================= */
+      function awardPoints(basePoints, labelPrefix = '') {
+        gameState.streak += 1;
+        if (gameState.streak > gameState.runBestStreak) {
+          gameState.runBestStreak = gameState.streak;
+        }
+        const streakBonus = (gameState.streak - 1) * 25;
+        const gained = basePoints + Math.min(streakBonus, 200);
+        gameState.score += gained;
+
+        if (gameState.score > saveData.globalHighScore) {
+          saveData.globalHighScore = gameState.score;
+          gameState.beatGlobalRecord = true;
+        }
+        if (gameState.score > (saveData.modeHighScores[gameState.mode] || 0)) {
+          saveData.modeHighScores[gameState.mode] = gameState.score;
+        }
+        if (gameState.runBestStreak > saveData.bestStreak) {
+          saveData.bestStreak = gameState.runBestStreak;
+        }
+        persistSave();
+        renderHud();
+
+        const streakTxt = gameState.streak >= 2 ? ` · 🔥x${gameState.streak}` : '';
+        showToast(`${labelPrefix}+${gained} pts${streakTxt}`);
+      }
+
+      function registerMistake(errorNodeId, title, explanationHtml) {
+        playTone('err');
+        gameState.lives = Math.max(0, gameState.lives - 1);
+        gameState.streak = 0;
+
+        triggerShake();
+        renderHud();
+        showFeedback('error', title, explanationHtml);
+
+        if (errorNodeId) {
+          clearTimeout(gameState.errorTimer);
+          gameState.errorNodeId = errorNodeId;
+          renderTreeSvg();
+          gameState.errorTimer = setTimeout(() => {
+            gameState.errorNodeId = null;
+            if (gameState.screen === 'game') renderTreeSvg();
+          }, 700);
+        }
+
+        if (gameState.lives <= 0) {
+          setTimeout(triggerGameOver, 950);
+        }
+      }
+
+      function triggerGameOver() {
+        el.goScore.textContent = String(gameState.score);
+        el.goBest.textContent = String(saveData.globalHighScore);
+        el.goStreak.textContent = String(gameState.runBestStreak);
+        el.goRecordBanner.classList.toggle('hidden', !gameState.beatGlobalRecord);
+        showScreen('gameover');
+      }
+
+      /* =======================================================================
+         10. MANEJADORES DE INTERACCIÓN POR MODO
+         ======================================================================= */
+      function onSvgItemTap(item) {
+        const ch = gameState.challenge;
+        if (!ch || ch.completed || gameState.lives <= 0) return;
+
+        if (ch.kind === 'traversal') handleTraversalTap(item);
+        else if (ch.kind === 'bst-insert') handleInsertTap(item);
+        else if (ch.kind === 'bst-delete') handleDeleteSvgTap(item);
+      }
+
+      // --- MODO 1: RECORRIDOS ---
+      function handleTraversalTap(item) {
+        const ch = gameState.challenge;
+        if (ch.visitedOrder.has(item.id)) return;
+
+        const expected = ch.expectedNodes[ch.stepIndex];
+        if (item.id === expected.id) {
+          ch.visitedOrder.set(item.id, ch.stepIndex + 1);
+          ch.stepIndex++;
+          hideFeedback();
+
+          if (ch.stepIndex >= ch.expectedNodes.length) {
+            ch.completed = true;
+            playTone('win');
+            awardPoints(150, '¡Árbol completado! ');
+            renderMissionUI();
+            renderTreeSvg();
+            showFeedback(
+              'success',
+              `✅ ¡${ch.meta.tag} perfecto!`,
+              `Recorrido completado: <b>${ch.expectedNodes.map(n => n.value).join(' → ')}</b>.`
+            );
+          } else {
+            playTone('ok');
+            awardPoints(100);
+            renderTraversalSequence();
+            renderTreeSvg();
+          }
+        } else {
+          const tappedVal = item.raw.value;
+          let reason = '';
+          if (ch.traversalType === 'preorder') {
+            reason = `Tocaste <b>${tappedVal}</b>, pero en <b>Preorden (RID)</b> siempre se visita primero la <b>Raíz</b> y luego todo el subárbol izquierdo antes de pasar a la derecha.`;
+          } else if (ch.traversalType === 'inorder') {
+            reason = `Tocaste <b>${tappedVal}</b>, pero en <b>Inorden (IRD)</b> debes visitar todo el subárbol <b>Izquierdo</b> antes que la <b>Raíz</b>, y solo después el subárbol <b>Derecho</b>.`;
+          } else if (ch.traversalType === 'postorder') {
+            reason = `Tocaste <b>${tappedVal}</b>, pero en <b>Postorden (IDR)</b> debes visitar <b>todos los hijos</b> (izquierda y derecha) antes de poder visitar a su padre.`;
+          } else {
+            const expDepth = ch.depthMap.get(expected.id);
+            const tapDepth = ch.depthMap.get(item.id);
+            if (tapDepth > expDepth) {
+              reason = `Tocaste <b>${tappedVal}</b> (nivel ${tapDepth}), pero en <b>BFS</b> aún quedan nodos por visitar en el <b>nivel ${expDepth}</b> antes de bajar.`;
+            } else {
+              reason = `Tocaste <b>${tappedVal}</b>, pero en <b>BFS</b> cada nivel se recorre estrictamente de <b>izquierda a derecha</b>.`;
+            }
+          }
+          registerMistake(item.id, '❌ Orden incorrecto (-1 ❤️)', reason);
+        }
+      }
+
+      // --- MODO 2: INSERCIÓN EN ABB ---
+      function handleInsertTap(item) {
+        const ch = gameState.challenge;
+        const valToInsert = ch.queue[ch.queueIndex];
+
+        if (!item.isSlot) {
+          registerMistake(
+            item.id,
+            '❌ Toca un hueco vacío (-1 ❤️)',
+            `El nodo <b>${item.raw.value}</b> ya está ocupado. En un ABB toda inserción se coloca en un hueco libre (<b>HI</b> o <b>HD</b>).`
+          );
+          return;
+        }
+
+        const expected = findCorrectInsertSlot(ch.root, valToInsert);
+
+        if (item.id === expected.slotId) {
+          const newNode = makeBinaryNode(valToInsert);
+          if (expected.side === 'ROOT') ch.root = newNode;
+          else if (expected.side === 'L') expected.parent.left = newNode;
+          else expected.parent.right = newNode;
+
+          ch.insertedIds.add(newNode.id);
+          ch.queueIndex++;
+          hideFeedback();
+
+          if (ch.queueIndex >= ch.queue.length) {
+            ch.completed = true;
+            playTone('win');
+            awardPoints(150, '¡ABB construido! ');
+            renderMissionUI();
+            renderTreeSvg();
+            showFeedback(
+              'success',
+              '✅ ¡Construcción de ABB completada!',
+              'Todos los valores cumplen: <b>subárbol izquierdo &lt; padre &lt; subárbol derecho</b>.'
+            );
+          } else {
+            playTone('ok');
+            awardPoints(100);
+            renderMissionUI();
+            renderTreeSvg();
+          }
+        } else {
+          const tappedDesc = item.slotMeta.side === 'ROOT'
+            ? 'RAÍZ'
+            : `<b>${item.label}</b> de <b>${item.slotMeta.parent.value}</b>`;
+          const pathText = expected.trace.join('; luego ');
+          registerMistake(
+            item.id,
+            `❌ Hueco incorrecto para ${valToInsert} (-1 ❤️)`,
+            `Tocaste ${tappedDesc}. Regla ABB (<b>Izquierda &lt; Padre &lt; Derecha</b>): desde la raíz, ${pathText}.`
+          );
+        }
+      }
+
+      // --- MODO 3: BORRADO EN ABB (FASE 1: IDENTIFICAR CASO) ---
+      function handleDeleteCaseChoice(chosenCase, btnElement) {
+        const ch = gameState.challenge;
+        if (!ch || ch.kind !== 'bst-delete' || ch.phase !== 'classify' || gameState.lives <= 0) return;
+
+        if (chosenCase === ch.caseType) {
+          playTone('ok');
+          awardPoints(100);
+          ch.phase = 'execute';
+          hideFeedback();
+          renderMissionUI();
+          renderTreeSvg();
+          showFeedback(
+            'info',
+            `👍 ¡Correcto! Es el Caso ${ch.caseType}`,
+            ch.caseType === 1
+              ? `Ahora toca el nodo hoja <b>${ch.target.value}</b> en el árbol para eliminarlo directamente.`
+              : ch.caseType === 2
+                ? `Ahora toca el único hijo de <b>${ch.target.value}</b> para que el abuelo lo adopte.`
+                : `Ahora selecciona en el árbol el <b>sucesor inorden</b> de <b>${ch.target.value}</b> (el menor de su subárbol derecho).`
+          );
+        } else {
+          btnElement.classList.add('wrong');
+          const childCount = (ch.target.left ? 1 : 0) + (ch.target.right ? 1 : 0);
+          const childText = childCount === 0
+            ? 'no tiene ningún hijo (es una <b>hoja</b> → Caso 1)'
+            : childCount === 1
+              ? 'tiene exactamente <b>1 hijo</b> (el abuelo adopta al nieto → Caso 2)'
+              : 'tiene <b>2 hijos</b> (se sustituye por su sucesor inorden → Caso 3)';
+          registerMistake(
+            ch.target.id,
+            `❌ No es el Caso ${chosenCase} (-1 ❤️)`,
+            `Fíjate en las ramas que salen del nodo <b>${ch.target.value}</b>: ${childText}.`
+          );
+        }
+      }
+
+      // --- MODO 3: BORRADO EN ABB (FASE 2: EJECUTAR EN EL ÁRBOL) ---
+      function handleDeleteSvgTap(item) {
+        const ch = gameState.challenge;
+        if (ch.phase === 'classify') {
+          showFeedback('info', '☝️ Primero identifica el caso', 'Pulsa abajo el botón que corresponde al Caso 1, Caso 2 o Caso 3.');
+          return;
+        }
+        if (ch.phase !== 'execute') return;
+
+        const tapped = item.raw;
+
+        if (ch.caseType === 1) {
+          if (tapped.id === ch.target.id) {
+            const val = ch.target.value;
+            applyBstDeletion(ch);
+            ch.phase = 'done';
+            ch.completed = true;
+            playTone('win');
+            awardPoints(150, '¡Caso 1 dominado! ');
+            renderMissionUI();
+            renderTreeSvg();
+            showFeedback('success', '✅ ¡Nodo hoja eliminado!', `Al no tener hijos, <b>${val}</b> se elimina directamente sin alterar el resto del ABB.`);
+          } else {
+            registerMistake(
+              item.id,
+              '❌ Nodo incorrecto (-1 ❤️)',
+              `Tocaste <b>${tapped.value}</b>. En el <b>Caso 1 (hoja)</b> toca el propio nodo objetivo <b>${ch.target.value}</b> para eliminarlo.`
+            );
+          }
+        } else if (ch.caseType === 2) {
+          if (tapped.id === ch.onlyChild.id) {
+            const val = ch.target.value;
+            const childVal = ch.onlyChild.value;
+            const adopter = ch.targetParent ? `el abuelo (<b>${ch.targetParent.value}</b>)` : 'la <b>raíz del árbol</b>';
+            applyBstDeletion(ch);
+            ch.phase = 'done';
+            ch.completed = true;
+            playTone('win');
+            awardPoints(150, '¡Caso 2 dominado! ');
+            renderMissionUI();
+            renderTreeSvg();
+            showFeedback('success', '✅ ¡Adopción completada!', `Se eliminó <b>${val}</b> y ${adopter} adoptó directamente a su hijo <b>${childVal}</b>.`);
+          } else {
+            registerMistake(
+              item.id,
+              '❌ Ese no es el hijo a adoptar (-1 ❤️)',
+              `Tocaste <b>${tapped.value}</b>. En el <b>Caso 2 (1 hijo)</b>, toca el único hijo directo que cuelga de <b>${ch.target.value}</b>.`
+            );
+          }
+        } else if (ch.caseType === 3) {
+          if (tapped.id === ch.successor.id) {
+            const oldVal = ch.target.value;
+            const succVal = ch.successor.value;
+            applyBstDeletion(ch);
+            ch.phase = 'done';
+            ch.completed = true;
+            playTone('win');
+            awardPoints(150, '¡Caso 3 dominado! ');
+            renderMissionUI();
+            renderTreeSvg();
+            showFeedback(
+              'success',
+              '✅ ¡Sucesor inorden aplicado!',
+              `<b>${succVal}</b> (el nodo más a la izquierda del subárbol derecho) sustituyó a <b>${oldVal}</b> manteniendo intacto el orden del ABB.`
+            );
+          } else {
+            let reason = '';
+            if (tapped.id === ch.target.id) {
+              reason = `No puedes eliminar <b>${tapped.value}</b> directamente porque tiene 2 hijos. Selecciona su <b>sucesor inorden</b> (en su subárbol derecho, el nodo más a la izquierda).`;
+            } else if (!isInBinarySubtree(ch.target.right, tapped.id)) {
+              reason = `Tocaste <b>${tapped.value}</b>, que no pertenece al <b>subárbol derecho</b> de <b>${ch.target.value}</b>. Da un paso a la derecha (hacia <b>${ch.target.right.value}</b>) y baja siempre a la izquierda.`;
+            } else if (tapped.left) {
+              reason = `Tocaste <b>${tapped.value}</b>, pero todavía tiene un hijo izquierdo (<b>${tapped.left.value}</b>). El sucesor inorden es el nodo <b>más a la izquierda</b> del subárbol derecho de <b>${ch.target.value}</b>.`;
+            } else {
+              reason = `Tocaste <b>${tapped.value}</b>, que no es el mínimo del subárbol derecho de <b>${ch.target.value}</b>. Desde <b>${ch.target.right.value}</b> baja siempre a la izquierda.`;
+            }
+            registerMistake(item.id, '❌ Ese no es el sucesor inorden (-1 ❤️)', reason);
+          }
+        }
+      }
+
+      /* =======================================================================
+         11. CICLO DE PARTIDA Y EVENTOS
+         ======================================================================= */
+      function startGame(mode) {
+        gameState.mode = mode;
+        gameState.subFilter = 'all';
+        gameState.lives = gameState.maxLives;
+        gameState.score = 0;
+        gameState.streak = 0;
+        gameState.runBestStreak = 0;
+        gameState.beatGlobalRecord = false;
+        gameState.round = 1;
+        gameState.errorNodeId = null;
+
+        showScreen('game');
+        renderHud();
+        renderSubfilters();
+        loadNextChallenge(false);
+      }
+
+      function loadNextChallenge(incrementRound = true) {
+        if (incrementRound) gameState.round += 1;
+        gameState.errorNodeId = null;
+        hideFeedback();
+
+        let effectiveMode = gameState.mode;
+        if (effectiveMode === 'mixed') {
+          const cycle = ['traversal', 'bst-insert', 'bst-delete'];
+          effectiveMode = cycle[(gameState.round - 1) % cycle.length];
+        }
+
+        if (effectiveMode === 'traversal') {
+          gameState.challenge = createTraversalChallenge(gameState.mode === 'traversal' ? gameState.subFilter : 'all');
+        } else if (effectiveMode === 'bst-insert') {
+          gameState.challenge = createInsertChallenge(gameState.round);
+        } else {
+          gameState.challenge = createDeleteChallenge(gameState.mode === 'bst-delete' ? gameState.subFilter : 'all');
+        }
+
+        renderHud();
+        renderMissionUI();
+        renderTreeSvg();
+      }
+
+      el.fontBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          saveData.fontLevel = Number(btn.dataset.level);
+          persistSave();
+          applyThemeAndFont();
+        });
+      });
+
+      el.btnTheme.addEventListener('click', () => {
+        saveData.theme = saveData.theme === 'dark' ? 'light' : 'dark';
+        persistSave();
+        applyThemeAndFont();
+      });
+
+      el.btnSound.addEventListener('click', () => {
+        saveData.sound = !saveData.sound;
+        persistSave();
+        applyThemeAndFont();
+        if (saveData.sound) playTone('ok');
+      });
+
+      el.btnHome.addEventListener('click', () => showScreen('menu'));
+      el.btnGoMenu.addEventListener('click', () => showScreen('menu'));
+      el.btnRestart.addEventListener('click', () => startGame(gameState.mode));
+
+      el.modeCards.forEach(card => {
+        card.addEventListener('click', () => startGame(card.dataset.mode));
+      });
+
+      el.btnHint.addEventListener('click', () => {
+        const isHidden = el.hintBox.classList.toggle('hidden');
+        el.btnHint.setAttribute('aria-expanded', String(!isHidden));
+      });
+
+      el.choiceBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          handleDeleteCaseChoice(Number(btn.dataset.case), btn);
+        });
+      });
+
+      el.btnNext.addEventListener('click', () => loadNextChallenge(true));
+
+      // Inicialización
+      applyThemeAndFont();
+      updateMenuStats();
+      showScreen('menu');
+    })();
+  </script>
+</body>
+</html>
